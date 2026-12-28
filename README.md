@@ -1,2 +1,32 @@
-# codex-lens
-Local-first Codex usage dashboard. Explore token trends, cache hits and repeated tool calls offline. English / 中文.
+<img src="logo.svg" width="58" alt="Codex Lens">
+
+# Codex Lens
+
+Find the sessions behind a spike in token usage. View cache hits, repeated tool calls and unusually large tool returns in an offline dashboard.
+
+**English** · [简体中文](README.zh-CN.md) · [Changes](CHANGELOG.md)
+
+## Try it
+
+Open **index.html** in a browser for a synthetic demo. To inspect your own sessions, download and unzip this repository, open a terminal in its folder and run:
+
+```sh
+python3 lens.py
+```
+
+On Windows use `py lens.py`. Python 3.14 is recommended for built-in Zstandard support. With Python 3.9–3.13, install the zstd command for compressed files. No pip dependencies.
+
+The scanner reads `$CODEX_HOME/sessions` (default `~/.codex/sessions`) and opens `~/.codex-lens/report.html`. Run again to refresh the report. Use `--root PATH` for another sessions directory or `--no-open` for a headless system.
+
+## Read the numbers
+
+1. Compare daily, Monday-based weekly and monthly totals. Each file contributes its highest cumulative input + output snapshot to the session start date. Cross-day sessions and inherited history in forks can skew estimates. Missing, unreadable or incompatible files can undercount usage.
+2. Cache hit rate is cached input divided by total input. The trend excludes cached input. These figures do not predict your bill or remaining quota.
+3. Sort by repeats to review identical tool names and arguments in one file. Polling may be intentional. Peak bytes include JSON encoding overhead.
+4. Export CSV for the selected window. The heatmap always covers 90 days.
+
+## Privacy and development
+
+No accounts, telemetry, remote assets or upload endpoints. Tool arguments are hashed in memory only. Reports retain dates and numerical metadata. Review exports before sharing. Report issues with synthetic fixtures only.
+
+Run `python3 -m unittest -v` for scanner and demo checks. MIT © Qiann. Independent project, unaffiliated with OpenAI.

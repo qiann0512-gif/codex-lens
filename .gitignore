@@ -1,0 +1,7 @@
+__pycache__/
+*.json*
+*.zst
+*.csv
+report.html
+.env*
+.DS_Store

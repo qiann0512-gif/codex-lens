@@ -1,19 +1,31 @@
-<img src="logo.svg" width="58" alt="Codex Lens">
-
 # Codex Lens
 
-[Live demo](https://qiann0512-gif.github.io/codex-lens/) · [Download](https://github.com/qiann0512-gif/codex-lens/archive/refs/heads/main.zip) · [Join the first 10 testers](https://github.com/qiann0512-gif/codex-lens/issues/1)
+**Which Codex session used the most tokens?** Explore usage spikes, cache hits and repeated tool calls on your own computer. Free, open source and available in English and Chinese.
 
-**Try this in 30 seconds.** Choose *Inspect peak day*, sort by *Peak return*, then export the filtered rows. Reopen a Lens CSV in your browser to compare a saved snapshot. The window ends on its latest session date. The overview stays fixed when filtering the table by day. The demo uses synthetic data.
+[**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
-The dashboard is free under MIT. [Vote on a proposed ¥29 workflow review](https://github.com/qiann0512-gif/codex-lens/issues/1). No orders or payments. Never share private logs or reports in public issues.
+[![30 days of simulated Codex usage across 65 sessions. Peak day December 14.](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 
+## A 30-second challenge
 
-Find the sessions behind a spike in token usage. View cache hits, repeated tool calls and unusually large tool returns in an offline dashboard.
+Open the demo with the default 30-day view. **How large was the biggest tool return on the busiest day?** Select **Inspect peak day**, then sort by **Peak return**.
 
-**English** · [简体中文](README.zh-CN.md) · [Changes](CHANGELOG.md)
+<details>
+<summary>Check your answer</summary>
 
-## Try it
+The five sessions that started on December 14 account for 170,157 uncached input plus output tokens. The largest tool return record on that day is **72,442 bytes**, including JSON overhead. Byte size is a clue for investigation, not a measure of token cost. All figures in this example are synthetic.
+
+</details>
+
+[Tell us where you got stuck](https://github.com/qiann0512-gif/codex-lens/issues/1). If Lens helped you find a session worth investigating, a GitHub star helps others discover it.
+
+## Use your own data
+
+| What you have | What to do |
+| --- | --- |
+| No logs yet | Explore the synthetic demo without installing anything. |
+| A Lens CSV export | Choose **Open Lens CSV**. The tab reads the snapshot locally. |
+| Codex session logs | Run the scanner below. Keep raw logs on your device. |
 
 Open **index.html** in a browser for a synthetic demo. To inspect your own sessions, download and unzip this repository, open a terminal in its folder and run:
 
@@ -37,3 +49,7 @@ The scanner reads `$CODEX_HOME/sessions` (default `~/.codex/sessions`) and opens
 No accounts, telemetry, remote assets or upload endpoints. Tool arguments are hashed in memory only. Reports retain dates and numerical metadata. Review exports before sharing. Report issues with synthetic fixtures only.
 
 Run `python3 -m unittest -v` for scanner and demo checks. MIT © Qiann. Independent project, unaffiliated with OpenAI.
+
+## Help shape the next release
+
+What would you check first after a usage spike? [Join our first 10 testers](https://github.com/qiann0512-gif/codex-lens/issues/1) or answer the optional ¥29 workflow review survey. No payments or orders. Public comments are visible to everyone. Please leave out logs, CSV files, screenshots with private details and contact information.

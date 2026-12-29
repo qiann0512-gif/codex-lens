@@ -1,13 +1,31 @@
 # Codex Lens · 本地用量分析
 
-[在线体验](https://qiann0512-gif.github.io/codex-lens/) · [下载源码](https://github.com/qiann0512-gif/codex-lens/archive/refs/heads/main.zip) · [首批 10 位试用者招募](https://github.com/qiann0512-gif/codex-lens/issues/1)
+**哪次 Codex 会话用掉了最多的 Token？** 从用量高峰查到具体会话，看看有没有反复执行的操作或过大的工具返回。免费开源，支持中英文。
 
-点击「查看高峰日」，按「最大返回」排序，再导出筛选后的 CSV。点击热力图可切换会话日期，顶部概览保持不变。打开已有 Lens CSV 可在浏览器本地查看快照，截止日取文件中的最新会话日期。
+[**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [English](README.md) · [更新记录](CHANGELOG.md)
 
-仪表盘免费开源。[参与 29 元单次工作流诊断意向调查](https://github.com/qiann0512-gif/codex-lens/issues/1)。不接单、不收款。请勿在公开评论区提交私人日志或报表。
+[![30 天、65 个模拟会话的用量趋势，12 月 14 日达到峰值](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 
+## 30 秒挑战
 
-[English](README.md) · 简体中文
+打开演示，点「中文」，保留默认的 30 天窗口。**用量最高的那天，最大的一条工具返回记录有多少字节？** 点「查看高峰日」，再按「最大返回」排序。
+
+<details>
+<summary>查看答案</summary>
+
+12 月 14 日开始的 5 个会话，未缓存输入与输出合计 170,157 个 Token。当天最大的工具返回记录为 **72,442 字节**，包含 JSON 编码开销。字节数可以用来排查大文件，无法直接折算为费用。以上均为模拟数据。
+
+</details>
+
+[告诉我们你卡在哪一步](https://github.com/qiann0512-gif/codex-lens/issues/1)。如果它帮你找到了值得排查的会话，欢迎在 GitHub 点个 Star。
+
+## 如何使用自己的数据
+
+| 手头的资料 | 操作 |
+| --- | --- |
+| 暂无日志 | 直接体验模拟数据，无需安装。 |
+| Lens 导出的 CSV | 点击「打开 Lens CSV」，浏览器在本地读取快照。 |
+| 原始 Codex 日志 | 在电脑上运行下方扫描器，原始日志留在本机。 |
 
 打开 index.html 即可体验模拟数据。要查看自己的用量，请下载并解压项目，在项目目录运行：
 
@@ -27,3 +45,7 @@ Windows 使用 `py lens.py`。建议使用 Python 3.14。Python 3.9 至 3.13 读
 4. CSV 仅导出当前窗口。程序在内存中计算参数摘要，报告只保留日期及数字。对外分享前请检查这些信息，反馈问题请使用虚构样例。
 
 运行 `python3 -m unittest -v` 进行测试。MIT 许可，作者 Qiann。独立项目，与 OpenAI 无隶属关系。
+
+## 参与下一版设计
+
+[首批 10 位体验者招募与 29 元单次工作流诊断意向调查](https://github.com/qiann0512-gif/codex-lens/issues/1)。定价问题选答，不接单、不收费。评论公开，请勿提交日志、报表、私人截图或联系方式。

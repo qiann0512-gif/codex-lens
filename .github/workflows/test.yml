@@ -16,3 +16,4 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m unittest -v
+      - run: node test_dashboard.js

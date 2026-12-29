@@ -8,15 +8,26 @@
 body.dark{--bg:#10111a;--card:#191b27;--fg:#fafafe;--sub:#b3b7ca;--line:#313344;--p:#a39afa;--soft:#323054}
 header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:20px}strong{font-size:20px;letter-spacing:-.7px}small,p,footer,th{color:var(--sub)}small{font-size:13px}h1{letter-spacing:-1.6px;font-size:34px;margin:24px 0 0}p{margin:5px 0 18px}button,select{border:1px solid var(--line);background:var(--card);padding:9px 13px;border-radius:10px;color:inherit;font:inherit;cursor:pointer}button:hover{border-color:var(--p)}#save{background:#5749ea;color:white}section{display:grid;gap:16px;margin:17px 0;grid-template-columns:repeat(4,1fr)}article{background:var(--card);border:1px solid var(--line);padding:21px;border-radius:18px;min-width:0}b{display:block;font-size:clamp(22px,2.2vw,32px);letter-spacing:-1px;margin:5px 0;font-variant-numeric:tabular-nums}h3{margin:0}#bars{display:flex;height:165px;align-items:end;gap:4px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.33%;margin:20px 0 6px}i{flex:1;background:var(--p);border-radius:4px 4px 0 0}i:hover{background:#1eb89e}#heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:5px;margin:20px 0}em{aspect-ratio:1;background:var(--p);border-radius:3px}#charts{grid-template-columns:1.65fr 1fr}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}th,td{padding:12px;border-bottom:1px solid var(--line);font-weight:500}td:first-child,th:first-child{text-align:left}aside{padding:16px;border-radius:12px;background:var(--soft);margin-bottom:16px}footer{margin:24px 0}svg{vertical-align:middle;margin-right:10px}#status{color:var(--p);font-weight:600}
 @media(max-width:800px){section{grid-template-columns:1fr 1fr;gap:8px}#charts{grid-template-columns:1fr}article{padding:13px}b{font-size:20px}#heat{max-width:380px}header{gap:14px}nav{gap:5px}button{padding:8px}#bars{gap:2px}}
+
+a{color:var(--p);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+#focus{background:linear-gradient(120deg,#222340,#35305e);color:white;padding:22px 26px;border-radius:18px;margin-top:16px}
+#focus small{color:#d7daff}#focus b{font-size:32px}#focus button{background:#ffffff17;color:white;border-color:#ffffff40}
+#heat button{padding:0;min-width:0;aspect-ratio:1;background:var(--p);border-radius:4px;border:0}
+#heat button:enabled:hover,#heat button:focus-visible{outline:2px solid var(--fg);outline-offset:2px;opacity:1!important}
+#heat button:disabled{cursor:default}
+#reset{color:var(--p)}#msg{color:var(--sub)}#actions{margin:16px 0}#actions small{flex:1;min-width:190px}
+#rank{scroll-margin-top:24px}#heat{grid-template-columns:repeat(14,minmax(0,1fr))}
+@media(max-width:540px){nav{width:100%}#status{font-size:12px}#focus{padding:16px}#focus b{font-size:27px}#bars{gap:1px}h1{font-size:28px}article b{overflow-wrap:anywhere}}
 </style>
 <header><strong><svg width="36" height="36" viewBox="0 0 60 60"><rect width="60" height="60" rx="16" fill="#5648ee"/><g fill="none" stroke="white" stroke-width="4"><circle cx="25" cy="25" r="14"/><circle cx="35" cy="35" r="14"/></g></svg>Codex Lens</strong>
 <nav><span id="status"></span><button id="lang">中文</button><button id="theme" aria-label="Theme">◐</button><button id="save"></button></nav></header>
 <div class="line"><h1 id="title"></h1><select id="range" aria-label="Period"><option>7</option><option selected>30</option><option>90</option></select></div>
-<p id="period"></p><section id="cards"></section>
+<p id="period"></p><div class="line" id="focus"><div><small id="metric"></small><b id="total"></b><small id="peak"></small></div><button id="inspect"></button></div>
+<div class="line" id="actions"><input type="file" hidden id="input" accept=".csv"><button id="load"></button><button id="reset" hidden></button><small id="msg" role="status"></small><a id="feedback" target="_blank" rel="noreferrer" href="https://github.com/qiann0512-gif/codex-lens/issues/1"></a></div><section id="cards"></section>
 <section id="charts"><article><div class="line"><h3 id="trend"></h3><select id="unit" aria-label="Group"></select></div><div id="bars"></div><small class="line" id="axis"></small></article>
 <article><h3 id="calendar"></h3><div id="heat"></div><small id="legend"></small></article></section>
 <aside id="tip"></aside>
-<article><div class="line"><h3 id="rank"></h3><select id="order" aria-label="Sort"></select></div><div style="overflow:auto"><table id="rows"></table></div><button id="more"></button></article>
+<article><div class="line"><h3 id="rank"></h3><button id="clear" hidden></button><select id="order" aria-label="Sort"></select></div><div style="overflow:auto"><table id="rows"></table></div><button id="more"></button></article>
 <footer id="foot"></footer>
 <script>
 const local=null;
@@ -29,7 +40,7 @@ function demo(){
  }
  return {rows,end,empty:0,malformed:0,skipped:0}
 }
-const data=local||demo(),fmt=n=>n.toLocaleString('en-US'),work=x=>x[1]+x[2]
+let data=local||demo(),focusDay="",imported=false;const fmt=n=>n.toLocaleString('en-US'),work=x=>x[1]+x[2]
 let zh=false,expanded=false,filtered=[],labels=[]
 const t=(a,b)=>zh?b:a,put=(id,v)=>$(id).textContent=v
 function options(id,items){
@@ -39,13 +50,25 @@ function options(id,items){
 }
 function draw(){
  document.documentElement.lang=zh?'zh':'en'
- put('lang',t('中文','EN'));put('status',local?t('● Local report','● 本地报告'):t('● Synthetic demo','● 模拟数据'))
+ put('lang',t('中文','EN'));put('status',imported?t('● CSV snapshot','● CSV 快照'):local?t('● Local report','● 本地报告'):t('● Synthetic demo','● 模拟数据'))
  put('save',t('Export CSV','导出 CSV'));put('title',t('Usage overview','用量概览'))
  options('range',[7,30,90].map(n=>n+t(' days',' 天')))
  options('unit',t(['Daily','Weekly','Monthly'],['每日','每周','每月']))
  options('order',t(['Uncached + output','Repeated calls','Peak return'],['未缓存输入与输出','重复调用','最大返回']))
  let days=[7,30,90][$('range').selectedIndex],start=date(data.end,1-days)
  filtered=data.rows.filter(x=>x[0]>=start&&x[0]<=data.end)
+ let daily={}
+ for(let x of filtered)daily[x[0]]=(daily[x[0]]||0)+work(x)
+ let top=Object.keys(daily).sort((a,b)=>daily[b]-daily[a])[0]
+ put('metric',t('UNCACHED INPUT + OUTPUT','未缓存输入与输出合计'))
+ put('total',fmt(filtered.reduce((a,x)=>a+work(x),0))+' tokens')
+ put('peak',top?t('Peak day  ','最高用量日  ')+top+'  ·  '+fmt(daily[top]):t('No sessions','暂无会话'))
+ $('inspect').disabled=!top&&!focusDay
+ put('inspect',focusDay?t('Clear day filter','清除日期筛选'):t('Inspect peak day →','查看高峰日 →'))
+ $('inspect').onclick=()=>zoom(focusDay?'':top)
+ put('load',t('Open Lens CSV','打开 Lens CSV'));put('reset',t('Reset','还原'));$('reset').hidden=!imported
+ put('msg',t('Processed in this tab only. Choose a Lens export.','仅在当前标签页解析，请选择 Lens 导出的文件。'))
+ put('feedback',t('Feedback & pricing poll ↗','体验反馈与定价投票 ↗'))
  let sum=k=>filtered.reduce((a,x)=>a+x[k],0),a=sum(1),b=sum(2),c=sum(3)
  put('period',start+' — '+data.end+'   /   '+filtered.length+t(' sessions by start date',' 个会话，按开始日统计'))
  let names=t(['Uncached input','Output','Cached input','Cache hit rate'],['未缓存输入','输出','缓存输入','输入缓存命中率'])
@@ -60,8 +83,8 @@ function draw(){
  function chart(obj,heat){
   let max=Math.max(1,...Object.values(obj))
   return Object.entries(obj).map(([d,v])=>{
-   let tag=heat?'em':'i',style=heat?'opacity:'+(0.09+.91*v/max):'height:'+100*v/max+'%'
-   return '<'+tag+' title="'+d+' · '+fmt(v)+'" style="'+style+'"></'+tag+'>'
+   let tag=heat?'button':'i',style=heat?'opacity:'+(0.09+.91*v/max):'height:'+100*v/max+'%'
+   return '<'+tag+(heat?' aria-label="'+d+' · '+v+'" data-day="'+d+'"'+(v?'':' disabled'):'')+' title="'+d+' · '+fmt(v)+'" style="'+style+'"></'+tag+'>'
   }).join('')
  }
  put('trend',t('Uncached input + output','未缓存输入与输出'))
@@ -69,23 +92,55 @@ function draw(){
  $('axis').innerHTML='<span>'+start+'</span><span>'+t('Peak ','峰值 ')+fmt(Math.max(...Object.values(groups)))+'</span><span>'+data.end+'</span>'
  put('calendar',t('90-day activity','近 90 天活动'))
  $('heat').innerHTML='<span></span>'.repeat((new Date(Object.keys(series)[0]).getUTCDay()+6)%7)+chart(series,true)
- put('legend',t('Mon → Sun, top to bottom · darker means more tokens','从上到下为周一至周日，颜色越深，用量越高'))
+ put('legend',t('Select a day to filter sessions · Mon to Sun ↓','点选日期筛选会话 · 周一至周日 ↓'))
+ if(focusDay)filtered=data.rows.filter(x=>x[0]===focusDay)
+ $('clear').hidden=!focusDay;put('clear',t('Clear filter','清除筛选'))
  let large=filtered.filter(x=>x[6]>=500000).length
  put('tip',!filtered.length?t('No counters in this window. Check the scan summary below.','此区间无计数，请检查底部扫描摘要。'):
  t(large+' sessions with ≥500 KB returns. '+sum(5)+' repeated calls. '+(large?'Filter large results before reading. ':'' )+(sum(5)?'Check whether repeated calls are intentional retries.':'Compare similar tasks before changing your workflow.'),
  large+' 个会话返回记录达到 500 KB，重复调用 '+sum(5)+' 次。'+(large?'建议先筛选大文件再读取。':'')+(sum(5)?'检查重复调用是否为必要重试。':'建议对照同类任务后再调整流程。')))
- put('rank',t('Session explorer','会话排行'))
+ put('rank',t('Session explorer','会话排行')+(focusDay?' · '+focusDay:''))
  let score=x=>[work(x),x[5],x[6]][$('order').selectedIndex]
  filtered.sort((x,y)=>score(y)-score(x))
  labels=t(['Start','Uncached','Output','Cached','Calls','Repeats','Peak bytes'],['开始日期','未缓存输入','输出','缓存输入','调用','重复','最大字节数'])
  $('rows').innerHTML='<tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+filtered.slice(0,expanded?undefined:6).map(x=>'<tr>'+x.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')
  $('more').hidden=filtered.length<=6;put('more',expanded?t('Show less','收起'):t('Show all','展开全部'))
- put('foot','Codex Lens 1.0.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
+ put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.1.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
 }
+function zoom(d){
+ focusDay=d;expanded=false;draw()
+ $('rank').scrollIntoView({block:'start'})
+}
+$('heat').onclick=e=>{if(e.target.dataset.day)zoom(e.target.dataset.day)}
+$('clear').onclick=()=>zoom('')
+function parseCSV(raw){
+ let lines=raw.trim().split(/\r?\n/)
+ if(!['Start,Uncached,Output,Cached,Calls,Repeats,Peak bytes','开始日期,未缓存输入,输出,缓存输入,调用,重复,最大字节数'].includes(lines.shift())||!lines.length||lines.length>50000)throw Error()
+ let end=''
+ let rows=lines.map(line=>{
+  let [d,...nums]=line.split(',')
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||date(d,0)!==d||nums.length!==6||
+     nums.some(x=>!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x)))||Number(nums[4])>Number(nums[3]))throw Error()
+  if(d>end)end=d
+  return [d,...nums.map(Number)]
+ })
+ return {rows,end}
+}
+$('load').onclick=()=>$('input').click()
+$('input').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return
+ try{
+  if(f.size>8000000)throw Error()
+  data=parseCSV(await f.text());imported=true;focusDay='';expanded=false;$('range').selectedIndex=2;draw()
+ }catch{put('msg',t('Invalid Lens CSV. Use a nonempty export under 8 MB with up to 50,000 rows.','请选择有效的 Lens CSV，需有数据，最多 8 MB 和 5 万行。'))}
+ finally{e.target.value=''}
+}
+$('reset').onclick=()=>{data=local||demo();imported=false;focusDay='';expanded=false;$('range').selectedIndex=1;draw()}
 $('lang').onclick=()=>{zh=!zh;draw()}
 $('theme').onclick=()=>document.body.classList.toggle('dark')
 $('more').onclick=()=>{expanded=!expanded;draw()}
-for(let id of ['range','unit','order'])$(id).onchange=draw
+$('range').onchange=()=>{focusDay='';expanded=false;draw()}
+for(let id of ['unit','order'])$(id).onchange=draw
 $('save').onclick=()=>{
  let blob=new Blob(['\uFEFF'+[labels,...filtered].map(x=>x.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='lens-'+data.end+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)

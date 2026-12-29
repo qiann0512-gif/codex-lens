@@ -1,5 +1,12 @@
 # Codex Lens · 本地用量分析
 
+[在线体验](https://qiann0512-gif.github.io/codex-lens/) · [下载源码](https://github.com/qiann0512-gif/codex-lens/archive/refs/heads/main.zip) · [首批 10 位试用者招募](https://github.com/qiann0512-gif/codex-lens/issues/1)
+
+点击「查看高峰日」，按「最大返回」排序，再导出筛选后的 CSV。点击热力图可切换会话日期，顶部概览保持不变。打开已有 Lens CSV 可在浏览器本地查看快照，截止日取文件中的最新会话日期。
+
+仪表盘免费开源。[参与 29 元单次工作流诊断意向调查](https://github.com/qiann0512-gif/codex-lens/issues/1)。不接单、不收款。请勿在公开评论区提交私人日志或报表。
+
+
 [English](README.md) · 简体中文
 
 打开 index.html 即可体验模拟数据。要查看自己的用量，请下载并解压项目，在项目目录运行：

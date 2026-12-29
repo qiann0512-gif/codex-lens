@@ -47,5 +47,5 @@ class Tests(unittest.TestCase):
     def test_demo(self):
         html = Path(__file__).with_name("index.html").read_text(encoding="utf8")
         self.assertEqual(html.count("const local=null;"),1)
-        for value in ("fetch(", "XMLHttpRequest", "sendBeacon", "https://"):
+        for value in ("fetch(", "XMLHttpRequest", "sendBeacon", "src=\"https://"):
             self.assertNotIn(value,html)

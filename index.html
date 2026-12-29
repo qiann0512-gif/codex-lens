@@ -28,7 +28,7 @@ a{color:var(--p);font-weight:600;text-decoration:none}a:hover{text-decoration:un
 <nav><span id="status"></span><button id="lang">中文</button><button id="theme" aria-label="Theme">◐</button><button id="save"></button></nav></header>
 <div class="line"><h1 id="title"></h1><select id="range" aria-label="Period"><option>7</option><option selected>30</option><option>90</option></select></div>
 <p id="period"></p><div class="line" id="focus"><div><small id="metric"></small><b id="total"></b><small id="peak"></small></div><button id="inspect"></button></div>
-<div class="line" id="actions"><input type="file" hidden id="input" accept=".csv"><button id="load"></button><button id="reset" hidden></button><small id="msg" role="status"></small><a id="feedback" target="_blank" rel="noreferrer" href="https://github.com/qiann0512-gif/codex-lens/issues/1"></a></div><section id="cards"></section>
+<div class="line" id="actions"><input type="file" hidden id="input" accept=".csv"><button id="load"></button><button id="reset" hidden></button><small id="msg" role="status"></small><a id="tour" href="tour.html" target="_blank" rel="noreferrer"></a><a id="feedback" target="_blank" rel="noreferrer" href="https://github.com/qiann0512-gif/codex-lens/issues/1"></a></div><section id="cards"></section>
 <section id="charts"><article><div class="line"><h3 id="trend"></h3><select id="unit" aria-label="Group"></select></div><div id="bars"></div><small class="line" id="axis"></small></article>
 <article><h3 id="calendar"></h3><div id="heat"></div><small id="legend"></small></article></section>
 <aside id="tip"></aside>
@@ -46,7 +46,7 @@ function demo(){
  return {rows,end,empty:0,malformed:0,skipped:0}
 }
 let data=local||demo(),focusDay="",imported=false;const fmt=n=>n.toLocaleString('en-US'),work=x=>x[1]+x[2]
-let zh=false,expanded=false,filtered=[],labels=[]
+let zh=typeof location!=="undefined"&&location.hash==="#zh",expanded=false,filtered=[],labels=[]
 const t=(a,b)=>zh?b:a,put=(id,v)=>$(id).textContent=v
 function options(id,items){
  let old=$(id).selectedIndex
@@ -73,6 +73,7 @@ function draw(){
  $('inspect').onclick=()=>zoom(focusDay?'':top)
  put('load',t('Open Lens CSV','打开 Lens CSV'));put('reset',t('Reset','还原'));$('reset').hidden=!imported
  put('msg',t('Processed in this tab only. Choose a Lens export.','仅在当前标签页解析，请选择 Lens 导出的文件。'))
+ $('tour').hidden=!!local;put('tour',t('30-second challenge','30 秒挑战'));$('tour').href=zh?'tour.html#zh':'tour.html'
  put('feedback',t('Feedback & pricing poll ↗','体验反馈与定价投票 ↗'))
  let sum=k=>filtered.reduce((a,x)=>a+x[k],0),a=sum(1),b=sum(2),c=sum(3)
  put('period',start+' — '+data.end+'   /   '+filtered.length+t(' sessions by start date',' 个会话，按开始日统计'))

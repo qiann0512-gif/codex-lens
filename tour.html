@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where did my Codex tokens go? · Codex Lens</title>
+<meta name="description" content="Try a 30-second challenge with 65 simulated Codex sessions. Find the peak day and the largest tool return. No signup.">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:26px 5%;font:17px/1.65 system-ui;color:#171931;background:#f6f6fc}nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}nav img{width:34px;vertical-align:middle;margin-right:10px}h1{font-size:clamp(38px,6vw,68px);line-height:1.1;letter-spacing:-.04em;margin:46px 0 14px}h2{margin:8px 0 12px;font-size:26px}p{color:#52546b}a{color:#5041d2}button,input,.cta{font:inherit;border:1px solid #dcdced;border-radius:12px;padding:10px 16px;background:white;color:#29294b}button,.cta{cursor:pointer}button:hover{border-color:#594bee}.cta{background:#584bea;color:white;text-decoration:none}article{padding:clamp(16px,4vw,34px);background:white;border:1px solid #e9e9f2;border-radius:20px;margin:24px 0}summary{cursor:pointer;font-weight:600}details{padding:14px 0;border-bottom:1px solid #ececf4}small{color:#6151cf;font-weight:600}input{max-width:100%;width:190px}#result{display:block;margin-top:12px;color:#4437ac}footer{padding:20px 0;font-size:14px}button:focus-visible,a:focus-visible{outline:3px solid #958bf7}
+</style>
+<nav><strong><img src="logo.svg" alt="">Codex Lens</strong><section><a href="https://github.com/qiann0512-gif/codex-lens">GitHub ↗</a><button id="lang">中文</button></section></nav>
+<h1 data-cn="哪一天用掉了最多的 Token？">Where did my tokens go?</h1>
+<p data-cn="30 天，65 个模拟会话。用半分钟，从用量高峰找到一条值得检查的工具记录。无需登录，无需上传日志。">30 days. 65 synthetic sessions. Follow one spike back to a tool record in 30 seconds. No sign-up or log uploads.</p>
+<img src="usage-preview.svg" alt="65 simulated sessions · 30 days" style="width:100%;display:block">
+<article><small data-cn="01　/　动手试一试">01　/　TRY IT</small>
+<h2 data-cn="高峰日最大的工具返回记录有多少字节？">How big was the largest tool return on the peak day?</h2>
+<p data-cn="打开演示，切换到中文，保持 30 天视图。点「查看高峰日」，在会话排行选择「最大返回」，查看第一行最后一列。">Open the 30-day demo. Select “Inspect peak day”, sort sessions by “Peak return” and check the last column of the first row.</p>
+<section><a class="cta" id="demo" target="_blank" rel="noopener" href="./" data-cn="打开演示 ↗">Open demo ↗</a><input aria-label="Bytes / 字节" id="answer" inputmode="numeric" placeholder="Bytes / 字节"><button id="check" data-cn="核对答案">Check answer</button></section>
+<output id="result" aria-live="polite"></output>
+<details><summary data-cn="提示与答案">Hint and answer</summary><p data-cn="12 月 14 日的 5 个会话合计 170,157 个未缓存输入与输出 Token。当天最大返回记录为 72,442 字节。两个数字的单位不同，不能相减或直接换算。">December 14 had five sessions and 170,157 uncached input plus output tokens. Its largest tool record was 72,442 bytes. These units cannot be compared directly.</p></details></article>
+<article><small data-cn="02　/　查看自己的数据">02　/　YOUR DATA</small><h2 data-cn="从一条记录开始排查">Start with one session</h2>
+<p data-cn="下载并解压源码，在项目目录运行 python3 lens.py，Windows 用户运行 py lens.py。建议使用 Python 3.14。打开本机报告，按重复调用排序。先确认重复操作是否在等待任务完成，再考虑减少重试。">Download and extract the source. Run python3 lens.py or py lens.py on Windows. We recommend Python 3.14. Sort your local report by repeated calls and check for intentional polling before removing retries.</p>
+<a href="https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip" data-cn="下载免费开源版 ↓">Download free source ↓</a>
+<details><summary data-cn="在线演示读取了我的账号吗？">Does the demo read my account?</summary><p data-cn="没有。图表使用模拟数据。扫描器在你的电脑上运行。CSV 仍含日期和用量，分享前请检查。">No. The demo uses synthetic data. The scanner runs on your device. Review dates and counts before sharing any CSV.</p></details>
+<details><summary data-cn="为什么数字和账单不同？">Why does usage differ from billing?</summary><p data-cn="每个文件取最高累计快照，计入会话开始日。跨日任务、继承历史和缺失文件都可能影响结果。Lens 无法预测剩余额度。">Lens assigns the highest cumulative snapshot per file to its start date. Forks, overnight work and missing files affect totals. Lens cannot predict remaining quota.</p></details>
+<details><summary data-cn="为什么有些日志被跳过？">Why are some files skipped?</summary><p data-cn="检查报告底部的跳过数量。Python 3.9 至 3.13 读取压缩日志需要 zstd 命令。确认日志目录和读取权限后重新运行。">Check the skipped count in the footer. Python 3.9–3.13 needs the zstd command for compressed logs. Verify the session directory and read permissions, then rerun.</p></details>
+</article>
+<article><small data-cn="03　/　参与改进">03　/　GET INVOLVED</small><h2 data-cn="哪一步最难找？">What was hard to find?</h2>
+<p data-cn="欢迎用一句话告诉我们。评论公开，请勿贴出日志、报表或联系方式。也可以把挑战分享给朋友，只会复制公开链接。">One sentence helps. Comments are public. Leave out logs, reports and contact details. The share button copies only the public challenge link.</p>
+<section><a class="cta" href="https://github.com/qiann0512-gif/codex-lens/issues/1" data-cn="反馈体验">Give feedback</a><button id="share" data-cn="复制挑战链接">Copy challenge link</button><a href="https://github.com/qiann0512-gif/codex-lens" data-cn="到 GitHub 点 Star ↗">Star on GitHub ↗</a></section><output id="copied" aria-live="polite"></output></article>
+<footer>Codex Lens · MIT · Qiann</footer>
+<script>
+const el=id=>document.getElementById(id),nodes=[...document.querySelectorAll('[data-cn]')]
+nodes.forEach(n=>n.dataset.en=n.textContent)
+let cn=location.hash==='#zh'
+function render(){
+ document.documentElement.lang=cn?'zh-CN':'en'
+ nodes.forEach(n=>n.textContent=cn?n.dataset.cn:n.dataset.en)
+ el('lang').textContent=cn?'English':'中文'
+ el('demo').href=cn?'./#zh':'./'
+ el('result').textContent=el('copied').textContent=''
+}
+el('lang').onclick=()=>{cn=!cn;render()}
+el('check').onclick=()=>{
+ const v=el('answer').value.trim()
+ el('result').textContent=/^(72442|72,442)$/.test(v)?(cn?'答对了！这是记录字节数，包含 JSON 编码开销。':'Correct! This includes JSON overhead.'):(cn?'再试一次。确认筛选出 12 月 14 日的 5 个会话，再看最大字节数。':'Try again. Filter to the five sessions on December 14 and check peak bytes.')
+}
+el('answer').onkeydown=e=>{if(e.key==='Enter')el('check').click()}
+el('share').onclick=async()=>{
+ const url='https://qiann0512-gif.github.io/codex-lens/tour.html'+(cn?'#zh':'')
+ try{await navigator.clipboard.writeText(url);el('copied').textContent=cn?'链接已复制':'Link copied'}catch{el('copied').textContent=url}
+}
+render()
+</script></html>

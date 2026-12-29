@@ -2,7 +2,7 @@
 
 **Which Codex session used the most tokens?** Explore usage spikes, cache hits and repeated tool calls on your own computer. Free, open source and available in English and Chinese.
 
-[**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
+[**30-second challenge**](https://qiann0512-gif.github.io/codex-lens/tour.html) · [**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
 [![30 days of simulated Codex usage across 65 sessions. Peak day December 14.](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 

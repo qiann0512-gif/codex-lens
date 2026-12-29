@@ -2,7 +2,7 @@
 
 **哪次 Codex 会话用掉了最多的 Token？** 从用量高峰查到具体会话，看看有没有反复执行的操作或过大的工具返回。免费开源，支持中英文。
 
-[**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [English](README.md) · [更新记录](CHANGELOG.md)
+[**30 秒互动挑战**](https://qiann0512-gif.github.io/codex-lens/tour.html#zh) · [**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [English](README.md) · [更新记录](CHANGELOG.md)
 
 [![30 天、65 个模拟会话的用量趋势，12 月 14 日达到峰值](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 

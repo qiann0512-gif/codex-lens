@@ -1,0 +1,28 @@
+name: Publish Lens 1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-1.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'qiann0512-gif/codex-lens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish the reviewed commit once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: qiann0512-gif/codex-lens
+        run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create v1.1.0 --target 832a3bc1cc902b05907659b7d41840f864d2b5cc \
+            --title "Codex Lens v1.1.0 · Find your peak day" \
+            --notes-file - <<'NOTES'
+          [Try the dashboard](https://qiann0512-gif.github.io/codex-lens/) · [中文说明](https://github.com/qiann0512-gif/codex-lens/blob/v1.1.0/README.zh-CN.md)
+
+          Pick a peak day to inspect sessions, filter the calendar with your keyboard, and reopen Chinese or English Lens CSV snapshots locally.
+
+          [Join the first 10 testers and vote on an optional workflow review](https://github.com/qiann0512-gif/codex-lens/issues/1). Please keep logs private. The dashboard remains free under MIT.
+          NOTES

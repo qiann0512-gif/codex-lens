@@ -6,6 +6,12 @@
 
 [![30 days of simulated Codex usage across 65 sessions. Peak day December 14.](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 
+## Local workflow review and yearly recap
+
+Run the scanner again for up to 366 days of history. **Save report** writes a text review of the filtered sessions. **Recap PNG** uses the year of the latest snapshot and includes all available sessions in that year, independent of chart filters. Missing files and partial CSVs can reduce totals. The card contains aggregate usage and dates. Check it before sharing.
+
+[Desktop releases](https://github.com/qiann0512-gif/codex-lens/releases) · If your platform ZIP is available, check its architecture and SHA256SUMS.txt, extract it and run CodexLens. Builds are unsigned and not notarized. Use the Python version if blocked.
+
 ## A 30-second challenge
 
 Open the demo with the default 30-day view. **How large was the biggest tool return on the busiest day?** Select **Inspect peak day**, then sort by **Peak return**.

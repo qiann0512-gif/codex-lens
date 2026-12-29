@@ -31,6 +31,7 @@ a{color:var(--p);font-weight:600;text-decoration:none}a:hover{text-decoration:un
 <div class="line" id="actions"><input type="file" hidden id="input" accept=".csv"><button id="load"></button><button id="reset" hidden></button><small id="msg" role="status"></small><a id="tour" href="tour.html" target="_blank" rel="noreferrer"></a><a id="feedback" target="_blank" rel="noreferrer" href="https://github.com/qiann0512-gif/codex-lens/issues/1"></a></div><section id="cards"></section>
 <section id="charts"><article><div class="line"><h3 id="trend"></h3><select id="unit" aria-label="Group"></select></div><div id="bars"></div><small class="line" id="axis"></small></article>
 <article><h3 id="calendar"></h3><div id="heat"></div><small id="legend"></small></article></section>
+<article style="margin-bottom:16px"><div class="line"><h3 id="review"></h3><nav><button id="report"></button><button id="card"></button></nav></div><p id="facts"></p><small id="scope"></small></article>
 <aside id="tip"></aside>
 <article><div class="line"><h3 id="rank"></h3><button id="clear" hidden></button><select id="order" aria-label="Sort"></select></div><div style="overflow:auto"><table id="rows"></table></div><button id="more"></button></article>
 <footer id="foot"></footer>
@@ -111,7 +112,52 @@ function draw(){
  labels=t(['Start','Uncached','Output','Cached','Calls','Repeats','Peak bytes'],['开始日期','未缓存输入','输出','缓存输入','调用','重复','最大字节数'])
  $('rows').innerHTML='<tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+filtered.slice(0,expanded?undefined:6).map(x=>'<tr>'+x.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')
  $('more').hidden=filtered.length<=6;put('more',expanded?t('Show less','收起'):t('Show all','展开全部'))
- put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.1.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
+ showReview()
+ put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.2.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
+}
+function stats(rows){
+ let days=new Set(),total=0,largest=0,peak=0,repeats=0,calls=0
+ for(let r of rows){
+  days.add(r[0]);total+=work(r);largest=Math.max(largest,work(r))
+  peak=Math.max(peak,r[6]);repeats+=r[5];calls+=r[4]
+ }
+ return {days:days.size,total,share:total?Math.round(100*largest/total):0,peak,repeats,calls}
+}
+function downloadFile(blob,name){
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function showReview(){
+ let m=stats(filtered),year=data.end.slice(0,4)
+ let annual=data.rows.filter(r=>r[0].slice(0,4)===year),y=stats(annual)
+ let source=imported?'CSV':local?'LOCAL':'DEMO'
+ let report=[
+ t('Largest session share','最大会话占比')+' '+m.share+'% · '+t('Repeats','重复调用')+' '+m.repeats+'/'+m.calls+' · '+t('Peak return','最大返回')+' '+fmt(m.peak)+' B',
+ m.share>=40?t('Review the largest session first. Try a short handoff before switching tasks.','优先检查最大会话。切换任务前试着只保留简短的进度摘要。'):t('Compare similar sessions before changing your workflow.','挑选同类会话进行对照。'),
+ m.peak>=500000?t('Filter large tool outputs to matching lines.','大文件只返回命中行和必要上下文。'):t('Check the largest output before limiting tool results.','先查看最大返回的内容，再决定是否缩短输出。'),
+ m.repeats?t('Separate necessary polling from redundant reads.','检查重复调用，保留必要轮询，减少重复读取。'):t('No identical tool calls detected.','未发现相同调用。'),
+ t('Repeat one task three times with the same model. Compare uncached input plus output and check correctness.','用相同模型重复同一任务三次，对比未缓存输入加输出，并核对完成质量。')
+ ]
+ put('review',t('Workflow review','工作流诊断'))
+ put('facts',filtered.length?report.slice(0,2).join(' · '):t('No data','暂无数据'))
+ put('scope',t('Report uses filtered sessions. Card uses all available sessions in ','报告按筛选结果生成。分享卡使用当前数据中 ')+year+t(' through ',' 年截至 ')+data.end+t('. Check totals before sharing.',' 的全部记录，分享前请核对。'))
+ put('report',t('Save report','保存诊断报告'));put('card',year+t(' recap PNG',' 年回顾 PNG'))
+ $('report').disabled=!filtered.length;$('card').disabled=!annual.length
+ $('report').onclick=()=>downloadFile(new Blob([[source,$('period').textContent,focusDay,filtered.length+' sessions',m.total+' tokens',...report,$('foot').textContent].join('\n')],{type:'text/plain;charset=utf-8'}),'lens-review.txt')
+ $('card').onclick=()=>{
+  let c=document.createElement('canvas');c.width=1200;c.height=800
+  let g=c.getContext('2d'),bg=g.createLinearGradient(0,0,1200,800)
+  bg.addColorStop(0,'#111630');bg.addColorStop(1,'#4732a9');g.fillStyle=bg;g.fillRect(0,0,1200,800)
+  function line(str,h,size,color='#fff'){g.fillStyle=color;g.font='bold '+size+'px system-ui';g.fillText(str,76,h,1048)}
+  line('CODEX LENS    /    '+source+'    /    '+year,95,32,'#87f4df')
+  line(fmt(y.total),280,118);line(t('Uncached input + output tokens','未缓存输入与输出 Token'),345,38)
+  line(y.days+t(' active days   ·   ',' 个活跃日   ·   ')+annual.length+t(' sessions',' 次会话'),460,46)
+  let months=Array(12).fill(0)
+  for(let r of annual)months[Number(r[0].slice(5,7))-1]+=work(r)
+  months.forEach((v,i)=>{g.fillStyle='#87f4df';g.fillRect(76+i*88,640,68,-Math.max(3,125*v/Math.max(1,...months)))})
+  line(t('Available records through ','仅统计已有记录，截至 ')+data.end+'    ·    qiann0512-gif.github.io/codex-lens',730,25)
+  c.toBlob(b=>{if(b)downloadFile(b,'lens-'+year+'.png')})
+ }
 }
 function zoom(d){
  focusDay=d;expanded=false;draw()

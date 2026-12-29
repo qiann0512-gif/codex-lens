@@ -1,0 +1,57 @@
+name: Desktop 1.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/desktop-1.2.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m unittest -v
+      - run: node test_dashboard.js
+      - run: python -m pip install pyinstaller==6.17.0
+      - run: python -m PyInstaller --onefile --name CodexLens --add-data "index.html:." lens.py
+      - shell: python
+        run: |
+          import datetime, pathlib, subprocess, sys, shutil, os
+          from compression import zstd
+          folder=pathlib.Path("fixture")/datetime.date.today().strftime("%Y/%m/%d")
+          folder.mkdir(parents=True)
+          (folder/"demo.jsonl.zst").write_bytes(zstd.compress(b'{"payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":10,"output_tokens":3}}}}'))
+          exe="dist/CodexLens"+(".exe" if sys.platform=="win32" else "")
+          result=subprocess.check_output([exe,"--root","fixture","--no-open"],text=True)
+          assert "sessions: 1 skipped: 0" in result,result
+          shutil.copy("LICENSE","dist")
+          shutil.make_archive("CodexLens-"+sys.platform+"-"+os.environ["RUNNER_ARCH"],"zip","dist")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: CodexLens-*.zip
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum CodexLens-*.zip > SHA256SUMS.txt
+          gh release create v1.2.0 CodexLens-*.zip SHA256SUMS.txt --target "$GITHUB_SHA" --title "Codex Lens 1.2 · Local reviews and annual cards" --notes "Portable builds for Windows and macOS. Check architecture in the filenames. Builds are not notarized or publisher-signed. Use source if your OS blocks them. Annual cards summarize available records only. Check totals before sharing."

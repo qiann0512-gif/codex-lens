@@ -22,3 +22,6 @@ check(!focusDay&&filtered.length===count)
 data={end:'2026-01-01',rows:[],skipped:0,empty:0,malformed:0}
 draw()
 check($('inspect').disabled&&!filtered.length)
+const sample = stats([['2026-01-01',4,2,500,4,2,600000],['2026-01-01',3,1,60,3,0,3]])
+check(sample.days===1 && sample.total===10 && sample.share===60 && sample.repeats===2 && sample.peak===600000)
+check(stats([]).share===0)

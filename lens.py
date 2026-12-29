@@ -10,6 +10,12 @@ import webbrowser
 from contextlib import contextmanager
 
 
+try:
+    from compression.zstd import ZstdError
+except ImportError:
+    ZstdError = OSError
+
+
 @contextmanager
 def lines(path):
     if path.suffix != ".zst":
@@ -79,7 +85,7 @@ def scan(root, days=90, today=None):
                 report["rows"].append([date.isoformat()] + row)
             else:
                 report["empty"] += 1
-        except (ValueError, OSError, EOFError):
+        except (ValueError, OSError, EOFError, ZstdError):
             report["skipped"] += 1
     return report
 
@@ -92,7 +98,7 @@ def main():
     args = parser.parse_args()
     if not args.root.is_dir():
         parser.error("No session folder. Set --root to your Codex sessions directory.")
-    data = scan(args.root)
+    data = scan(args.root, days=366)
     template = Path(__file__).with_name("index.html").read_text(encoding="utf8")
     output = Path.home()/".codex-lens"
     output.mkdir(mode=0o700, exist_ok=True)

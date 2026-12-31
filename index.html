@@ -44,6 +44,7 @@ function demo(){
   let count=Math.floor(r()*6)
   for(let j=0;j<count;j++) rows.push([date(end,d),Math.floor(r()*52000),Math.floor(r()*9600),Math.floor(r()*420000),18,Math.floor(r()*5),Math.floor(r()**5*960000)])
  }
+ for(const row of rows){let n=Math.floor(row[5]*.6);row.push(n,row[5]-n,0)}
  return {rows,end,empty:0,malformed:0,skipped:0}
 }
 let data=local||demo(),focusDay="",imported=false;const fmt=n=>n.toLocaleString('en-US'),work=x=>x[1]+x[2]
@@ -60,7 +61,7 @@ function draw(){
  put('save',t('Export CSV','导出 CSV'));put('title',t('Usage overview','用量概览'))
  options('range',[7,30,90].map(n=>n+t(' days',' 天')))
  options('unit',t(['Daily','Weekly','Monthly'],['每日','每周','每月']))
- options('order',t(['Uncached + output','Repeated calls','Peak return'],['未缓存输入与输出','重复调用','最大返回']))
+ options('order',t(['Uncached + output','Repeated calls','Peak return','Consecutive','Spaced'],['未缓存输入与输出','重复调用','最大返回','连续调用','间隔调用']))
  let days=[7,30,90][$('range').selectedIndex],start=date(data.end,1-days)
  filtered=data.rows.filter(x=>x[0]>=start&&x[0]<=data.end)
  let daily={}
@@ -104,16 +105,16 @@ function draw(){
  $('clear').hidden=!focusDay;put('clear',t('Clear filter','清除筛选'))
  let large=filtered.filter(x=>x[6]>=500000).length
  put('tip',!filtered.length?t('No counters in this window. Check the scan summary below.','此区间无计数，请检查底部扫描摘要。'):
- t(large+' sessions with ≥500 KB returns. '+sum(5)+' repeated calls. '+(large?'Filter large results before reading. ':'' )+(sum(5)?'Check whether repeated calls are intentional retries.':'Compare similar tasks before changing your workflow.'),
- large+' 个会话返回记录达到 500 KB，重复调用 '+sum(5)+' 次。'+(large?'建议先筛选大文件再读取。':'')+(sum(5)?'检查重复调用是否为必要重试。':'建议对照同类任务后再调整流程。')))
+ t(large+' sessions with ≥500 KB returns. '+sum(5)+' repeated calls. '+(large?'Filter large results before reading. ':'' )+(sum(5)?'Consecutive (adjacent, ≤60 s): '+sum(7)+' · Spaced: '+sum(8)+' · Unknown: '+sum(9)+'. Timing alone cannot prove waste.':'Compare similar tasks before changing your workflow.'),
+ large+' 个会话返回记录达到 500 KB，重复调用 '+sum(5)+' 次。'+(large?'建议先筛选大文件再读取。':'')+(sum(5)?'连续（相邻且≤60秒）'+sum(7)+' 次，间隔 '+sum(8)+' 次，未分类 '+sum(9)+' 次。重复不代表浪费。':'建议对照同类任务后再调整流程。')))
  put('rank',t('Session explorer','会话排行')+(focusDay?' · '+focusDay:''))
- let score=x=>[work(x),x[5],x[6]][$('order').selectedIndex]
+ let score=x=>[work(x),x[5],x[6],x[7],x[8]][$('order').selectedIndex]
  filtered.sort((x,y)=>score(y)-score(x))
- labels=t(['Start','Uncached','Output','Cached','Calls','Repeats','Peak bytes'],['开始日期','未缓存输入','输出','缓存输入','调用','重复','最大字节数'])
+ labels=t(['Start','Uncached','Output','Cached','Calls','Repeats','Peak bytes','Consecutive','Spaced','Unknown'],['开始日期','未缓存输入','输出','缓存输入','调用','重复','最大字节数','连续','间隔','未分类'])
  $('rows').innerHTML='<tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+filtered.slice(0,expanded?undefined:6).map(x=>'<tr>'+x.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')
  $('more').hidden=filtered.length<=6;put('more',expanded?t('Show less','收起'):t('Show all','展开全部'))
  showReview()
- put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.2.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
+ put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.3.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
 }
 function stats(rows){
  let days=new Set(),total=0,largest=0,peak=0,repeats=0,calls=0
@@ -167,12 +168,16 @@ $('heat').onclick=e=>{if(e.target.dataset.day)zoom(e.target.dataset.day)}
 $('clear').onclick=()=>zoom('')
 function parseCSV(raw){
  let lines=raw.trim().split(/\r?\n/)
- if(!['Start,Uncached,Output,Cached,Calls,Repeats,Peak bytes','开始日期,未缓存输入,输出,缓存输入,调用,重复,最大字节数'].includes(lines.shift())||!lines.length||lines.length>50000)throw Error()
+ let header=lines.shift(),old=['Start,Uncached,Output,Cached,Calls,Repeats,Peak bytes','开始日期,未缓存输入,输出,缓存输入,调用,重复,最大字节数','连续','间隔','未分类']
+ let legacy=old.includes(header)
+ if((!legacy&&header!==old[0]+',Consecutive,Spaced,Unknown'&&header!==old[1]+',连续,间隔,未分类')||!lines.length||lines.length>50000)throw Error()
  let end=''
  let rows=lines.map(line=>{
   let [d,...nums]=line.split(',')
-  if(!/^\d{4}-\d\d-\d\d$/.test(d)||date(d,0)!==d||nums.length!==6||
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||date(d,0)!==d||nums.length!==(legacy?6:9)||
      nums.some(x=>!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x)))||Number(nums[4])>Number(nums[3]))throw Error()
+  if(legacy)nums.push('0','0',nums[4])
+  if(+nums[6]+ +nums[7]+ +nums[8]!==+nums[4])throw Error()
   if(d>end)end=d
   return [d,...nums.map(Number)]
  })

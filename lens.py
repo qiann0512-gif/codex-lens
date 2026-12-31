@@ -38,18 +38,36 @@ def lines(path):
 
 def summarize(stream):
     best = None
-    seen = set()
+    seen = {}
+    previous = None
+    consecutive = spaced = unknown = 0
     repeats = calls = peak = errors = 0
     for line in stream:
         try:
-            p = json.loads(line)["payload"]
+            record = json.loads(line)
+            p = record["payload"]
             kind = p["type"]
             if kind in ("function_call", "custom_tool_call"):
                 key = hashlib.sha256(json.dumps(
                     [p.get("name"), p.get("arguments", p.get("input"))],
                     sort_keys=True).encode()).digest()
-                repeats += int(key in seen)
-                seen.add(key)
+                try:
+                    now = dt.datetime.fromisoformat(record.get("timestamp", "").replace("Z", "+00:00"))
+                    if now.tzinfo is None:
+                        now = None
+                except (ValueError, AttributeError, TypeError):
+                    now = None
+                if key in seen:
+                    repeats += 1
+                    last = seen[key]
+                    if not now or not last or now < last:
+                        unknown += 1
+                    elif previous == key and (now - last).total_seconds() <= 60:
+                        consecutive += 1
+                    else:
+                        spaced += 1
+                previous = key
+                seen[key] = now
                 calls += 1
             elif kind in ("function_call_output", "custom_tool_call_output"):
                 peak = max(peak, len(line))
@@ -65,7 +83,7 @@ def summarize(stream):
                     best = [x-z, y, z]
         except (KeyError, TypeError, ValueError, AttributeError):
             errors += 1
-    return (best + [calls, repeats, peak] if best else None), errors
+    return (best + [calls, repeats, peak, consecutive, spaced, unknown] if best else None), errors
 
 
 def scan(root, days=90, today=None):

@@ -1,5 +1,7 @@
 # Codex Lens · 本地用量分析
 
+**1.3.0** · 同一会话中，工具和参数相同、相邻且间隔不超过 60 秒的调用计为连续重复。其余时间有效的重复计为间隔重复。时间缺失、倒序或旧版 CSV 中的重复归为未分类。仅凭次数无法判断失败或浪费。
+
 **哪次 Codex 会话用掉了最多的 Token？** 从用量高峰查到具体会话，看看有没有反复执行的操作或过大的工具返回。免费开源，支持中英文。
 
 [**30 秒互动挑战**](https://qiann0512-gif.github.io/codex-lens/tour.html#zh) · [**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [English](README.md) · [更新记录](CHANGELOG.md)

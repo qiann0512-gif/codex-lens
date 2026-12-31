@@ -31,7 +31,16 @@ class Tests(unittest.TestCase):
         call = event("function_call", name="fixture", arguments="PRIVATE")
         out = event("function_call_output", output="PRIVATE")
         row, _ = summarize(io.BytesIO(call*2+out+counter()))
-        self.assertEqual(row[3:], [2,1,len(out)])
+        self.assertEqual(row[3:], [2,1,len(out),0,0,1])
+
+    def test_spacing(self):
+        def call(stamp, name="PRIVATE"):
+            return (json.dumps(dict(timestamp="2026-12-"+stamp+"Z",
+                payload=dict(type="function_call", name=name)))+"\n").encode()
+        row, errors = summarize(io.BytesIO(
+            call("01T00:00:00")+call("01T00:01:00")+call("01T00:01:01","other")+
+            call("01T00:01:02")+call("02T00:01:02")+call("01T00:01:03")+counter()))
+        self.assertEqual((errors,row[3:]), (0,[6,4,0,1,2,1]))
         self.assertNotIn("PRIVATE", str(row))
 
     def test_range(self):

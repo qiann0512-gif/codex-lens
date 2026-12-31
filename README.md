@@ -1,5 +1,7 @@
 # Codex Lens
 
+**1.3.0** · Within a session, identical tool calls are consecutive if adjacent and at most 60 seconds apart. Other timed repeats are spaced. Missing or reversed timestamps and older CSV totals stay unclassified. Counts alone cannot establish failures or waste.
+
 **Which Codex session used the most tokens?** Explore usage spikes, cache hits and repeated tool calls on your own computer. Free, open source and available in English and Chinese.
 
 [**30-second challenge**](https://qiann0512-gif.github.io/codex-lens/tour.html) · [**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)

@@ -1,3 +1,7 @@
+# 1.3.1
+
+Native bilingual macOS launcher, folder picker, scan diagnostics and private atomic report writes. Empty GUI scans preserve the last report.
+
 # 1.3.0
 
 Within a session, identical tool calls are consecutive if adjacent and at most 60 seconds apart. Other timed repeats are spaced. Missing or reversed timestamps and older CSV totals stay unclassified. Counts alone cannot establish failures or waste.

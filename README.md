@@ -4,7 +4,7 @@
 
 **Which Codex session used the most tokens?** Explore usage spikes, cache hits and repeated tool calls on your own computer. Free, open source and available in English and Chinese.
 
-[**30-second challenge**](https://qiann0512-gif.github.io/codex-lens/tour.html) · [**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
+[**30-second challenge**](https://qiann0512-gif.github.io/codex-lens/tour.html) · [**Try the interactive demo**](https://qiann0512-gif.github.io/codex-lens/) · [Download source](https://github.com/qiann0512-gif/codex-lens/archive/refs/heads/main.zip) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
 [![30 days of simulated Codex usage across 65 sessions. Peak day December 14.](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 
@@ -12,7 +12,13 @@
 
 Run the scanner again for up to 366 days of history. **Save report** writes a text review of the filtered sessions. **Recap PNG** uses the year of the latest snapshot and includes all available sessions in that year, independent of chart filters. Missing files and partial CSVs can reduce totals. The card contains aggregate usage and dates. Check it before sharing.
 
-[Desktop releases](https://github.com/qiann0512-gif/codex-lens/releases) · If your platform ZIP is available, check its architecture and SHA256SUMS.txt, extract it and run CodexLens. Builds are unsigned and not notarized. Use the Python version if blocked.
+[Desktop downloads](https://github.com/qiann0512-gif/codex-lens/releases) · Match the ZIP to your architecture and check SHA256SUMS.txt. Windows x64 users can unpack and run CodexLens.exe.
+
+### Mac app · 1.3.1
+
+On Apple silicon with macOS 13 or later, extract CodexLens-macOS-arm64.zip and open Codex Lens.app. Choose **Scan & open**. For a custom location, choose the sessions directory containing year folders. Finder launches may not inherit your shell’s CODEX_HOME. Empty scans keep your previous report. A successful scan replaces ~/.codex-lens/report.html. The report contains activity counts and dates, so review before sharing.
+
+No Developer ID signature or notarization. If blocked, on Intel, or while the ZIP is pending, use the source instructions below. For CLI use, the bundled executable is inside Codex Lens.app/Contents/MacOS/CodexLens.
 
 ## A 30-second challenge
 

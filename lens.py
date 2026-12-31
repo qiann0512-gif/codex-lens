@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import webbrowser
 from contextlib import contextmanager
 
@@ -113,20 +114,37 @@ def main():
     home = Path(os.environ.get("CODEX_HOME", Path.home()/".codex"))
     parser.add_argument("--root", type=Path, default=home/"sessions")
     parser.add_argument("--no-open", action="store_true")
+    parser.add_argument("--summary-json", action="store_true",
+                        help="Print counts only and keep the previous report on empty scans")
     args = parser.parse_args()
     if not args.root.is_dir():
         parser.error("No session folder. Set --root to your Codex sessions directory.")
     data = scan(args.root, days=366)
+    summary = dict(sessions=len(data["rows"]), skipped=data["skipped"],
+                   malformed=data["malformed"], empty=data["empty"])
+    if args.summary_json and not data["rows"]:
+        print(json.dumps(summary))
+        return
     template = Path(__file__).with_name("index.html").read_text(encoding="utf8")
     output = Path.home()/".codex-lens"
     output.mkdir(mode=0o700, exist_ok=True)
     page = output/"report.html"
     if page.is_symlink():
         raise OSError("Refusing to overwrite a symlink")
-    page.write_text(template.replace("const local=null;", "const local="+json.dumps(data)+";"),
-                    encoding="utf8")
-    print(page, "sessions:", len(data["rows"]), "skipped:", data["skipped"],
-          "malformed:", data["malformed"], "no counters:", data["empty"])
+    html = template.replace("const local=null;", "const local="+json.dumps(data)+";")
+    with tempfile.NamedTemporaryFile(dir=output, delete=False, mode="w", encoding="utf8") as tmp:
+        temp = Path(tmp.name)
+        try:
+            tmp.write(html)
+            tmp.close()
+            temp.replace(page)
+        finally:
+            temp.unlink(missing_ok=True)
+    if args.summary_json:
+        print(json.dumps(summary))
+    else:
+        print(page, "sessions:", summary["sessions"], "skipped:", data["skipped"],
+              "malformed:", data["malformed"], "no counters:", data["empty"])
     if not args.no_open:
         webbrowser.open(page.as_uri())
 

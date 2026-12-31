@@ -58,3 +58,28 @@ class Tests(unittest.TestCase):
         self.assertEqual(html.count("const local=null;"),1)
         for value in ("fetch(", "XMLHttpRequest", "sendBeacon", "src=\"https://"):
             self.assertNotIn(value,html)
+
+    def test_mac_summary(self):
+        import subprocess, sys, os
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)/"本地 sessions"
+            folder.mkdir()
+            report = Path(tmp)/".codex-lens"/"report.html"
+            report.parent.mkdir()
+            report.write_text("previous")
+            def run():
+                result = subprocess.check_output([
+                    sys.executable, str(Path(__file__).with_name("lens.py")),
+                    "--root", str(folder), "--no-open", "--summary-json"],
+                    env=dict(os.environ, HOME=tmp, USERPROFILE=tmp))
+                self.assertNotIn(tmp.encode(), result)
+                return json.loads(result)
+            self.assertEqual(run()["sessions"], 0)
+            self.assertEqual(report.read_text(), "previous")
+            day = folder/datetime.date.today().strftime("%Y/%m/%d")
+            day.mkdir(parents=True)
+            (day/"demo.jsonl").write_bytes(counter())
+            self.assertEqual(run()["sessions"], 1)
+            self.assertIn("const local={", report.read_text(encoding="utf8"))
+            if os.name == "posix":
+                self.assertEqual(report.stat().st_mode & 0o777, 0o600)

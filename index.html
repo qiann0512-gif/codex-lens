@@ -114,7 +114,7 @@ function draw(){
  $('rows').innerHTML='<tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+filtered.slice(0,expanded?undefined:6).map(x=>'<tr>'+x.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')
  $('more').hidden=filtered.length<=6;put('more',expanded?t('Show less','收起'):t('Show all','展开全部'))
  showReview()
- put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.3.0 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
+ put('foot',imported?t('CSV snapshot · Ends on the latest included session date.','CSV 快照 · 截止日为文件中最近的会话日期。'):'Codex Lens 1.3.1 · Qiann   /   '+t('Estimates, not billing. Full scan: skipped ','估算数据，不能用于计费。完整扫描跳过 ')+data.skipped+t(' · malformed lines ',' 个文件 · 异常行 ')+data.malformed+t(' · no counters ',' · 无计数 ')+data.empty)
 }
 function stats(rows){
  let days=new Set(),total=0,largest=0,peak=0,repeats=0,calls=0

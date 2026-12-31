@@ -4,7 +4,7 @@
 
 **哪次 Codex 会话用掉了最多的 Token？** 从用量高峰查到具体会话，看看有没有反复执行的操作或过大的工具返回。免费开源，支持中英文。
 
-[**30 秒互动挑战**](https://qiann0512-gif.github.io/codex-lens/tour.html#zh) · [**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 v1.1.0](https://github.com/qiann0512-gif/codex-lens/archive/refs/tags/v1.1.0.zip) · [English](README.md) · [更新记录](CHANGELOG.md)
+[**30 秒互动挑战**](https://qiann0512-gif.github.io/codex-lens/tour.html#zh) · [**在线体验**](https://qiann0512-gif.github.io/codex-lens/) · [下载 源码](https://github.com/qiann0512-gif/codex-lens/archive/refs/heads/main.zip) · [English](README.md) · [更新记录](CHANGELOG.md)
 
 [![30 天、65 个模拟会话的用量趋势，12 月 14 日达到峰值](usage-preview.svg)](https://qiann0512-gif.github.io/codex-lens/)
 
@@ -12,7 +12,13 @@
 
 重新运行扫描器可读取近 366 天记录。「保存诊断报告」按当前筛选导出文本。「年回顾 PNG」统计快照截止日所在自然年的所有可用会话，不受当前筛选影响。文件缺失和部分 CSV 会使统计不完整。分享前请检查日期和用量。
 
-[桌面版下载页](https://github.com/qiann0512-gif/codex-lens/releases) · 若已有对应平台的 ZIP，请核对架构和 SHA256SUMS.txt，解压运行 CodexLens。程序未经发行者签名或公证，如系统拦截，请使用 Python 源码版。
+[桌面版下载](https://github.com/qiann0512-gif/codex-lens/releases) · 请核对架构和 SHA256SUMS.txt。Windows x64 解压后运行 CodexLens.exe。
+
+### Mac 应用 · 1.3.1
+
+适用于 macOS 13 及以上的苹果芯片 Mac。解压 CodexLens-macOS-arm64.zip，打开 Codex Lens.app，点击「扫描并打开」。自定义路径请选包含年份子目录的 sessions 文件夹。通过 Finder 启动时可能读不到终端设置的 CODEX_HOME。空扫描保留上次报告，成功扫描会覆盖 ~/.codex-lens/report.html。报告包含活动日期和统计数据，分享前请检查。
+
+应用没有开发者 ID 签名或苹果公证。若系统拦截、使用 Intel Mac 或下载页暂时没有新版，请用下方源码方式。命令行程序保留在 Codex Lens.app/Contents/MacOS/CodexLens。
 
 ## 30 秒挑战
 
